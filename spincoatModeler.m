@@ -2,34 +2,41 @@ clear
 
 % Create window
 window.fig = uifigure;
-window.Name = 'Spin Coater';
+window.Name = 'Spin Coater Model';
 
 % create grid layout
+numbColumns = 6;
+numbRows = 13;
 rowheight = 22;
 columnwidth = 100;
-rowcount = zeros(13, 1) + rowheight;
-columncount = zeros(6, 1) + columnwidth;
+columnSpacing = 3;
+rowSpacing = 2;
+rowcount = zeros(numbRows, 1) + rowheight;
+columncount = zeros(numbColumns, 1) + columnwidth;
 window.grid = uigridlayout(window.fig);
 window.grid.RowHeight = rowcount;
-window.grid.RowSpacing = 2;
+window.grid.RowSpacing = rowSpacing;
 window.grid.ColumnWidth = columncount;
-window.grid.ColumnSpacing = 3; 
+window.grid.ColumnSpacing = columnSpacing; 
 
-window.grid.ColumnWidth(2) = {120};
-window.grid.ColumnWidth(3) = {40};
+% Resize Unique columns
+window.grid.ColumnWidth(2) = {120}; % labels
+window.grid.ColumnWidth(3) = {40}; % space between labels and edit fields
+window.grid.ColumnWidth(5) = {50}; % Units
 
 % set window height and placement
-% windowwidth = sum(columncount) * columnwidth;
-% windowheight = sum(rowcount) * rowheight;
-% 
-% screen = get(groot, 'Screensize');
-% windowstart = (abs(screen(3) - windowwidth)/2);
-% windowfourth = (abs(screen(4) - windowheight)/2);
-% window.fig.Position = [windowstart windowfourth windowwidth windowheight];
+figureWidth = sum([window.grid.ColumnWidth{:}]) + numbColumns*columnSpacing;
+figureHeight = sum([window.grid.RowHeight{:}]) + numbRows*rowSpacing;
+screenSize = get(groot, 'Screensize');
+screenWidth = screenSize(3);
+screenHeight = screenSize(4);
+centeredX = (screenWidth - figureWidth) / 2;
+centeredY = (screenHeight - figureHeight) / 2;
+window.fig.Position = [centeredX centeredY figureWidth figureHeight];
 
 % Program title
-window.guicomp.title = uilabel(window.grid);
-window.guicomp.title.Text = 'Spin Coater Control Panel';
+window.guicomp.title = uilabel(window.grid); 
+window.guicomp.title.Text = 'User Inputs';
 window.guicomp.title.Layout.Row = 1;
 window.guicomp.title.Layout.Column = [1, length(window.grid.ColumnWidth)];
 window.guicomp.title.HorizontalAlignment = 'center' ;
