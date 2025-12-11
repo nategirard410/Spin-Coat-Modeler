@@ -3,7 +3,7 @@ function spincoatModeler
     % Create window
     window.fig = uifigure;
     window.fig.Name = 'Spin Coater Model';
-    window.fig.Resize = 0;
+    window.fig.Resize = 1;
     
     % create grid layout
     numbColumns = 6;
@@ -92,7 +92,7 @@ function spincoatModeler
     window.guicomp.densityedit.HorizontalAlignment = 'right' ;
     
     window.guicomp.densityUnits = uilabel(window.grid);
-    window.guicomp.densityUnits.Text = "g/m ^3"; %Change?
+    window.guicomp.densityUnits.Text = "g/mL"; %Change?
     window.guicomp.densityUnits.Layout.Row = currentRow;
     window.guicomp.densityUnits.Layout.Column = 5;
     window.guicomp.densityUnits.HorizontalAlignment = 'left' ;
@@ -328,11 +328,6 @@ function plotButtonPushed(window)
     msgbox('Unit conversion to SI units in progess ...')
     pause(1)
 
-    % Calculate angular velocity based on ideal film height
-    disp('Calculating angular velocity at ideal height ...')
-    W = sqrt((3*pi*E)/(2*(1-C_0)*RHO*(H_DES^3)));
-    pause(1)
-
     % Iterate over the angular velocity to get different material
     % thicknesses. Convert height to mms.
     disp('Calculating heights versus angular velocities ...')
@@ -345,26 +340,20 @@ function plotButtonPushed(window)
         clear hf
     end
     H_0 = hgraph(1);
-    pause(1)
 
     % Iterate over time to calculate height versus time. Repackage data
     % into a structure to easily pass through to the function.
     if RPM_OVERRIDE ~= 0
         htData.W = RPM_OVERRIDE;
-    else
-        htData.W = W;
-    end
-    htData.H_0 = H_0;
-    htData.RHO = RHO;
-    htData.ETTA = ETTA;
-    htData.material = window.guicomp.materialnameedit.Value;
-    calcAndPlotHT(htData);
-    if RPM_OVERRIDE ~= 0
+        htData.H_0 = H_0;
+        htData.RHO = RHO;
+        htData.ETTA = ETTA;
+        htData.material = window.guicomp.materialnameedit.Value;
+        calcAndPlotHT(htData);
         return
     end
 
     % Graph film height versus angular velocity
-    fprintf('     Ideal Speed is %s (rpm) ...\n', string(floor(W)))
     hgraph = hgraph./(10^-6);
     figure
     plot(wgraph, hgraph,'k');
