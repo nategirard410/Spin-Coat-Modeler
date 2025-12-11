@@ -1,289 +1,290 @@
-clear
+function spincoatModeler
 
-% Create window
-window.fig = uifigure;
-window.fig.Name = 'Spin Coater Model';
-window.fig.Resize = 0;
-
-% create grid layout
-numbColumns = 6;
-numbRows = 17;
-rowheight = 22;
-columnwidth = 100;
-columnSpacing = 3;
-rowSpacing = 2;
-rowcount = zeros(numbRows, 1) + rowheight;
-columncount = zeros(numbColumns, 1) + columnwidth;
-window.grid = uigridlayout(window.fig);
-window.grid.RowHeight = rowcount;
-window.grid.RowSpacing = rowSpacing;
-window.grid.ColumnWidth = columncount;
-window.grid.ColumnSpacing = columnSpacing; 
-
-% Resize Unique columns
-window.grid.ColumnWidth(2) = {120}; % labels
-window.grid.ColumnWidth(3) = {40}; % space between labels and edit fields
-window.grid.ColumnWidth(5) = {50}; % Units
-window.grid.ColumnWidth(1) = {60}; % Units
-window.grid.RowHeight(2) = {11}; % Left margin
-
-% set window height and placement
-figureWidth = sum([window.grid.ColumnWidth{:}]) + numbColumns*columnSpacing;
-figureHeight = sum([window.grid.RowHeight{:}]) + numbRows*rowSpacing;
-screenSize = get(groot, 'Screensize');
-screenWidth = screenSize(3);
-screenHeight = screenSize(4);
-centeredX = (screenWidth - figureWidth) / 2;
-centeredY = (screenHeight - figureHeight) / 2;
-window.fig.Position = [centeredX centeredY figureWidth figureHeight];
-
-% Program title
-currentRow = 1;
-window.guicomp.title = uilabel(window.grid); 
-window.guicomp.title.Text = 'User Inputs';
-window.guicomp.title.Layout.Row = currentRow;
-window.guicomp.title.Layout.Column = [1, length(window.grid.ColumnWidth)];
-window.guicomp.title.HorizontalAlignment = 'center' ;
-window.guicomp.title.FontSize = 16;
-
-% User inputs title
-currentRow = currentRow + 2;
-window.guicomp.inputs = uilabel(window.grid);
-window.guicomp.inputs.Text = 'Material Parameters';
-window.guicomp.inputs.Layout.Row = currentRow;
-window.guicomp.inputs.Layout.Column = [1, length(window.grid.ColumnWidth)];
-window.guicomp.inputs.HorizontalAlignment = 'center' ;
-window.guicomp.inputs.FontSize = 14;
-
-
-% Material viscocity
-currentRow = currentRow + 1;
-window.guicomp.viscosityL = uilabel(window.grid);
-window.guicomp.viscosityL.Text = "Material Viscosity";
-window.guicomp.viscosityL.Layout.Row = currentRow;
-window.guicomp.viscosityL.Layout.Column = 2;
-window.guicomp.viscosityL.HorizontalAlignment = 'left' ;
-window.guicomp.viscosityL.FontSize = 12;
-
-window.guicomp.viscosityedit = uieditfield(window.grid, 'numeric');
-window.guicomp.viscosityedit.Layout.Row = currentRow;
-window.guicomp.viscosityedit.Layout.Column = 4;
-window.guicomp.viscosityedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.viscosityUnits = uilabel(window.grid);
-window.guicomp.viscosityUnits.Text = "Pa*s"; %Change?
-window.guicomp.viscosityUnits.Layout.Row = currentRow;
-window.guicomp.viscosityUnits.Layout.Column = 5;
-window.guicomp.viscosityUnits.HorizontalAlignment = 'left' ;
-window.guicomp.viscosityUnits.FontSize = 12;
-
-% Material density
-currentRow = currentRow + 1;
-window.guicomp.densityL = uilabel(window.grid);
-window.guicomp.densityL.Text = "Material Density";
-window.guicomp.densityL.Layout.Row = currentRow;
-window.guicomp.densityL.Layout.Column = 2;
-window.guicomp.densityL.HorizontalAlignment = 'left' ;
-window.guicomp.densityL.FontSize = 12;
-
-window.guicomp.densityedit = uieditfield(window.grid, 'numeric');
-window.guicomp.densityedit.Layout.Row = currentRow;
-window.guicomp.densityedit.Layout.Column = 4;
-window.guicomp.densityedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.densityUnits = uilabel(window.grid);
-window.guicomp.densityUnits.Text = "g/m ^3"; %Change?
-window.guicomp.densityUnits.Layout.Row = currentRow;
-window.guicomp.densityUnits.Layout.Column = 5;
-window.guicomp.densityUnits.HorizontalAlignment = 'left' ;
-window.guicomp.densityUnits.FontSize = 12;
-
-% Initial Concentration
-currentRow = currentRow + 1;
-window.guicomp.concentrationL = uilabel(window.grid);
-window.guicomp.concentrationL.Text = "Initial Concentration";
-window.guicomp.concentrationL.Layout.Row = currentRow;
-window.guicomp.concentrationL.Layout.Column = 2;
-window.guicomp.concentrationL.HorizontalAlignment = 'left' ;
-window.guicomp.concentrationL.FontSize = 12;
-
-window.guicomp.concentrationedit = uieditfield(window.grid, 'numeric');
-window.guicomp.concentrationedit.Layout.Row = currentRow;
-window.guicomp.concentrationedit.Layout.Column = 4;
-window.guicomp.concentrationedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.concenUnits = uilabel(window.grid);
-window.guicomp.concenUnits.Text = "mass % (dec. form)"; %Change?
-window.guicomp.concenUnits.Layout.Row = currentRow;
-window.guicomp.concenUnits.Layout.Column = [5,6];
-window.guicomp.concenUnits.HorizontalAlignment = 'left' ;
-window.guicomp.concenUnits.FontSize = 12;
-
-% Ideal film height
-currentRow = currentRow + 1;
-window.guicomp.filmhL = uilabel(window.grid);
-window.guicomp.filmhL.Text = "Film Height";
-window.guicomp.filmhL.Layout.Row = currentRow;
-window.guicomp.filmhL.Layout.Column = 2;
-window.guicomp.filmhL.HorizontalAlignment = 'left' ;
-window.guicomp.filmhL.FontSize = 12;
-
-window.guicomp.filmhedit = uieditfield(window.grid, 'numeric');
-window.guicomp.filmhedit.Layout.Row = currentRow;
-window.guicomp.filmhedit.Layout.Column = 4;
-window.guicomp.filmhedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.filmhUnits = uilabel(window.grid);
-window.guicomp.filmhUnits.Text = "um"; %Change?
-window.guicomp.filmhUnits.Layout.Row = currentRow;
-window.guicomp.filmhUnits.Layout.Column = 5;
-window.guicomp.filmhUnits.HorizontalAlignment = 'left' ;
-window.guicomp.filmhUnits.FontSize = 12;
-
-% Radius
-currentRow = currentRow + 1;
-window.guicomp.radiusL = uilabel(window.grid);
-window.guicomp.radiusL.Text = "Substrate Radius";
-window.guicomp.radiusL.Layout.Row = currentRow;
-window.guicomp.radiusL.Layout.Column = 2;
-window.guicomp.radiusL.HorizontalAlignment = 'left' ;
-window.guicomp.radiusL.FontSize = 12;
-
-window.guicomp.radiusnameedit = uieditfield(window.grid, 'numeric');
-window.guicomp.radiusnameedit.Layout.Row = currentRow;
-window.guicomp.radiusnameedit.Layout.Column = 4;
-window.guicomp.radiusnameedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.radiusUnits = uilabel(window.grid);
-window.guicomp.radiusUnits.Text = "mm"; 
-window.guicomp.radiusUnits.Layout.Row = currentRow;
-window.guicomp.radiusUnits.Layout.Column = 5;
-window.guicomp.radiusUnits.HorizontalAlignment = 'left' ;
-window.guicomp.radiusUnits.FontSize = 12;
-
-% Material name for graph title
-currentRow = currentRow + 1;
-window.guicomp.materialnameL = uilabel(window.grid);
-window.guicomp.materialnameL.Text = "Material Name";
-window.guicomp.materialnameL.Layout.Row = currentRow;
-window.guicomp.materialnameL.Layout.Column = 2;
-window.guicomp.materialnameL.HorizontalAlignment = 'left' ;
-window.guicomp.materialnameL.FontSize = 12;
-
-window.guicomp.materialnameedit = uieditfield(window.grid);
-window.guicomp.materialnameedit.Layout.Row = currentRow;
-window.guicomp.materialnameedit.Layout.Column = 4;
-window.guicomp.materialnameedit.HorizontalAlignment = 'right' ;
-
-% Molecular Weight
-currentRow = currentRow + 1;
-window.guicomp.molecularWeightL = uilabel(window.grid);
-window.guicomp.molecularWeightL.Text = "Molecular Weight";
-window.guicomp.molecularWeightL.Layout.Row = currentRow;
-window.guicomp.molecularWeightL.Layout.Column = 2;
-window.guicomp.molecularWeightL.HorizontalAlignment = 'left' ;
-window.guicomp.evaporatimolecularWeightLonrateL.FontSize = 12;
-
-window.guicomp.molecularWeightedit = uieditfield(window.grid, 'numeric');
-window.guicomp.molecularWeightedit.Layout.Row = currentRow;
-window.guicomp.molecularWeightedit.Layout.Column = 4;
-window.guicomp.molecularWeightedit.HorizontalAlignment = 'right' ;
-window.guicomp.molecularWeightedit.Editable = 1;
-
-window.guicomp.MolecularWeightUnits = uilabel(window.grid);
-window.guicomp.MolecularWeightUnits.Text = "g/mol";
-window.guicomp.MolecularWeightUnits.Layout.Row = currentRow;
-window.guicomp.MolecularWeightUnits.Layout.Column = 5;
-window.guicomp.MolecularWeightUnits.HorizontalAlignment = 'left' ;
-window.guicomp.MolecularWeightUnits.FontSize = 12;
-
-% Vaporization Pressure
-currentRow = currentRow + 1;
-window.guicomp.vapePressureL = uilabel(window.grid);
-window.guicomp.vapePressureL.Text = "Vaporization Pressure";
-window.guicomp.vapePressureL.Layout.Row = currentRow;
-window.guicomp.vapePressureL.Layout.Column = 2;
-window.guicomp.vapePressureL.HorizontalAlignment = 'left' ;
-window.guicomp.vapePressureL.FontSize = 12;
-
-window.guicomp.vapePressureedit = uieditfield(window.grid, 'numeric');
-window.guicomp.vapePressureedit.Layout.Row = currentRow;
-window.guicomp.vapePressureedit.Layout.Column = 4;
-window.guicomp.vapePressureedit.HorizontalAlignment = 'right' ;
-window.guicomp.vapePressureedit.Editable = 1;
-
-window.guicomp.vapePressureUnits = uilabel(window.grid);
-window.guicomp.vapePressureUnits.Text = "Pa"; %Change?
-window.guicomp.vapePressureUnits.Layout.Row = currentRow;
-window.guicomp.vapePressureUnits.Layout.Column = 5;
-window.guicomp.vapePressureUnits.HorizontalAlignment = 'left' ;
-window.guicomp.vapePressureUnits.FontSize = 12;
-
-% Experimental evaporation rate
-currentRow = currentRow + 1;
-window.guicomp.evaporationrateL = uilabel(window.grid);
-window.guicomp.evaporationrateL.Text = "Evaporation Rate";
-window.guicomp.evaporationrateL.Layout.Row = currentRow;
-window.guicomp.evaporationrateL.Layout.Column = 2;
-window.guicomp.evaporationrateL.HorizontalAlignment = 'left' ;
-window.guicomp.evaporationrateL.FontSize = 12;
-
-window.guicomp.evaporationrateedit = uieditfield(window.grid, 'numeric');
-window.guicomp.evaporationrateedit.Layout.Row = currentRow;
-window.guicomp.evaporationrateedit.Layout.Column = 4;
-window.guicomp.evaporationrateedit.HorizontalAlignment = 'right' ;
-window.guicomp.evaporationrateedit.Editable = 0;
-
-window.guicomp.evaporationrateUnits = uilabel(window.grid);
-window.guicomp.evaporationrateUnits.Text = "g/s"; %Change?
-window.guicomp.evaporationrateUnits.Layout.Row = currentRow;
-window.guicomp.evaporationrateUnits.Layout.Column = 5;
-window.guicomp.evaporationrateUnits.HorizontalAlignment = 'left' ;
-window.guicomp.evaporationrateUnits.FontSize = 12;
-
-% Simulate evaporation rate?
-currentRow = currentRow + 1;
-window.guicomp.simulatedevap = uilabel(window.grid);
-window.guicomp.simulatedevap.Text = "Simulate Evaporation?";
-window.guicomp.simulatedevap.Layout.Row = currentRow;
-window.guicomp.simulatedevap.Layout.Column = [2,3];
-window.guicomp.simulatedevap.HorizontalAlignment = 'left' ;
-
-window.guicomp.evapcheckbox = uicheckbox(window.grid);
-window.guicomp.evapcheckbox.Layout.Row = currentRow;
-window.guicomp.evapcheckbox.Layout.Column = 4;
-window.guicomp.evapcheckbox.Text = " ";
-window.guicomp.evapcheckbox.Value = 1;
-window.guicomp.evapcheckbox.ValueChangedFcn = @(src,event) checkBoxChanged(src,event,window);
-
-% RPM override
-currentRow = currentRow + 1;
-window.guicomp.rpmOverrideL = uilabel(window.grid);
-window.guicomp.rpmOverrideL.Text = "RPM Override";
-window.guicomp.rpmOverrideL.Layout.Row = currentRow;
-window.guicomp.rpmOverrideL.Layout.Column = 2;
-window.guicomp.rpmOverrideL.HorizontalAlignment = 'left' ;
-window.guicomp.rpmOverrideL.FontSize = 12;
-
-window.guicomp.rpmOverrideedit = uieditfield(window.grid, 'numeric');
-window.guicomp.rpmOverrideedit.Layout.Row = currentRow;
-window.guicomp.rpmOverrideedit.Layout.Column = 4;
-window.guicomp.rpmOverrideedit.HorizontalAlignment = 'right' ;
-
-window.guicomp.rpmOverrideUnits = uilabel(window.grid);
-window.guicomp.rpmOverrideUnits.Text = "rpms (leave 0 to omit)";
-window.guicomp.rpmOverrideUnits.Layout.Row = currentRow;
-window.guicomp.rpmOverrideUnits.Layout.Column = [5,6];
-window.guicomp.rpmOverrideUnits.HorizontalAlignment = 'left' ;
-window.guicomp.rpmOverrideUnits.FontSize = 12;
-
-% Run Program
-currentRow = currentRow + 2;
-window.guicomp.plotbutton = uibutton(window.grid);
-window.guicomp.plotbutton.Text = "Run Program";
-window.guicomp.plotbutton.Layout.Row = currentRow;
-window.guicomp.plotbutton.Layout.Column = [2,4];
-window.guicomp.plotbutton.ButtonPushedFcn = @(src,event) plotButtonPushed(window);
+    % Create window
+    window.fig = uifigure;
+    window.fig.Name = 'Spin Coater Model';
+    window.fig.Resize = 0;
+    
+    % create grid layout
+    numbColumns = 6;
+    numbRows = 17;
+    rowheight = 22;
+    columnwidth = 100;
+    columnSpacing = 3;
+    rowSpacing = 2;
+    rowcount = zeros(numbRows, 1) + rowheight;
+    columncount = zeros(numbColumns, 1) + columnwidth;
+    window.grid = uigridlayout(window.fig);
+    window.grid.RowHeight = rowcount;
+    window.grid.RowSpacing = rowSpacing;
+    window.grid.ColumnWidth = columncount;
+    window.grid.ColumnSpacing = columnSpacing; 
+    
+    % Resize Unique columns
+    window.grid.ColumnWidth(2) = {120}; % labels
+    window.grid.ColumnWidth(3) = {40}; % space between labels and edit fields
+    window.grid.ColumnWidth(5) = {50}; % Units
+    window.grid.ColumnWidth(1) = {60}; % Units
+    window.grid.RowHeight(2) = {11}; % Left margin
+    
+    % set window height and placement
+    figureWidth = sum([window.grid.ColumnWidth{:}]) + numbColumns*columnSpacing;
+    figureHeight = sum([window.grid.RowHeight{:}]) + numbRows*rowSpacing;
+    screenSize = get(groot, 'Screensize');
+    screenWidth = screenSize(3);
+    screenHeight = screenSize(4);
+    centeredX = (screenWidth - figureWidth) / 2;
+    centeredY = (screenHeight - figureHeight) / 2;
+    window.fig.Position = [centeredX centeredY figureWidth figureHeight];
+    
+    % Program title
+    currentRow = 1;
+    window.guicomp.title = uilabel(window.grid); 
+    window.guicomp.title.Text = 'User Inputs';
+    window.guicomp.title.Layout.Row = currentRow;
+    window.guicomp.title.Layout.Column = [1, length(window.grid.ColumnWidth)];
+    window.guicomp.title.HorizontalAlignment = 'center' ;
+    window.guicomp.title.FontSize = 16;
+    
+    % User inputs title
+    currentRow = currentRow + 2;
+    window.guicomp.inputs = uilabel(window.grid);
+    window.guicomp.inputs.Text = 'Material Parameters';
+    window.guicomp.inputs.Layout.Row = currentRow;
+    window.guicomp.inputs.Layout.Column = [1, length(window.grid.ColumnWidth)];
+    window.guicomp.inputs.HorizontalAlignment = 'center' ;
+    window.guicomp.inputs.FontSize = 14;
+    
+    
+    % Material viscocity
+    currentRow = currentRow + 1;
+    window.guicomp.viscosityL = uilabel(window.grid);
+    window.guicomp.viscosityL.Text = "Material Viscosity";
+    window.guicomp.viscosityL.Layout.Row = currentRow;
+    window.guicomp.viscosityL.Layout.Column = 2;
+    window.guicomp.viscosityL.HorizontalAlignment = 'left' ;
+    window.guicomp.viscosityL.FontSize = 12;
+    
+    window.guicomp.viscosityedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.viscosityedit.Layout.Row = currentRow;
+    window.guicomp.viscosityedit.Layout.Column = 4;
+    window.guicomp.viscosityedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.viscosityUnits = uilabel(window.grid);
+    window.guicomp.viscosityUnits.Text = "Pa*s"; %Change?
+    window.guicomp.viscosityUnits.Layout.Row = currentRow;
+    window.guicomp.viscosityUnits.Layout.Column = 5;
+    window.guicomp.viscosityUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.viscosityUnits.FontSize = 12;
+    
+    % Material density
+    currentRow = currentRow + 1;
+    window.guicomp.densityL = uilabel(window.grid);
+    window.guicomp.densityL.Text = "Material Density";
+    window.guicomp.densityL.Layout.Row = currentRow;
+    window.guicomp.densityL.Layout.Column = 2;
+    window.guicomp.densityL.HorizontalAlignment = 'left' ;
+    window.guicomp.densityL.FontSize = 12;
+    
+    window.guicomp.densityedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.densityedit.Layout.Row = currentRow;
+    window.guicomp.densityedit.Layout.Column = 4;
+    window.guicomp.densityedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.densityUnits = uilabel(window.grid);
+    window.guicomp.densityUnits.Text = "g/m ^3"; %Change?
+    window.guicomp.densityUnits.Layout.Row = currentRow;
+    window.guicomp.densityUnits.Layout.Column = 5;
+    window.guicomp.densityUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.densityUnits.FontSize = 12;
+    
+    % Initial Concentration
+    currentRow = currentRow + 1;
+    window.guicomp.concentrationL = uilabel(window.grid);
+    window.guicomp.concentrationL.Text = "Initial Concentration";
+    window.guicomp.concentrationL.Layout.Row = currentRow;
+    window.guicomp.concentrationL.Layout.Column = 2;
+    window.guicomp.concentrationL.HorizontalAlignment = 'left' ;
+    window.guicomp.concentrationL.FontSize = 12;
+    
+    window.guicomp.concentrationedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.concentrationedit.Layout.Row = currentRow;
+    window.guicomp.concentrationedit.Layout.Column = 4;
+    window.guicomp.concentrationedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.concenUnits = uilabel(window.grid);
+    window.guicomp.concenUnits.Text = "mass % (dec. form)"; %Change?
+    window.guicomp.concenUnits.Layout.Row = currentRow;
+    window.guicomp.concenUnits.Layout.Column = [5,6];
+    window.guicomp.concenUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.concenUnits.FontSize = 12;
+    
+    % Ideal film height
+    currentRow = currentRow + 1;
+    window.guicomp.filmhL = uilabel(window.grid);
+    window.guicomp.filmhL.Text = "Film Height";
+    window.guicomp.filmhL.Layout.Row = currentRow;
+    window.guicomp.filmhL.Layout.Column = 2;
+    window.guicomp.filmhL.HorizontalAlignment = 'left' ;
+    window.guicomp.filmhL.FontSize = 12;
+    
+    window.guicomp.filmhedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.filmhedit.Layout.Row = currentRow;
+    window.guicomp.filmhedit.Layout.Column = 4;
+    window.guicomp.filmhedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.filmhUnits = uilabel(window.grid);
+    window.guicomp.filmhUnits.Text = "um"; %Change?
+    window.guicomp.filmhUnits.Layout.Row = currentRow;
+    window.guicomp.filmhUnits.Layout.Column = 5;
+    window.guicomp.filmhUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.filmhUnits.FontSize = 12;
+    
+    % Radius
+    currentRow = currentRow + 1;
+    window.guicomp.radiusL = uilabel(window.grid);
+    window.guicomp.radiusL.Text = "Substrate Radius";
+    window.guicomp.radiusL.Layout.Row = currentRow;
+    window.guicomp.radiusL.Layout.Column = 2;
+    window.guicomp.radiusL.HorizontalAlignment = 'left' ;
+    window.guicomp.radiusL.FontSize = 12;
+    
+    window.guicomp.radiusnameedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.radiusnameedit.Layout.Row = currentRow;
+    window.guicomp.radiusnameedit.Layout.Column = 4;
+    window.guicomp.radiusnameedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.radiusUnits = uilabel(window.grid);
+    window.guicomp.radiusUnits.Text = "mm"; 
+    window.guicomp.radiusUnits.Layout.Row = currentRow;
+    window.guicomp.radiusUnits.Layout.Column = 5;
+    window.guicomp.radiusUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.radiusUnits.FontSize = 12;
+    
+    % Material name for graph title
+    currentRow = currentRow + 1;
+    window.guicomp.materialnameL = uilabel(window.grid);
+    window.guicomp.materialnameL.Text = "Material Name";
+    window.guicomp.materialnameL.Layout.Row = currentRow;
+    window.guicomp.materialnameL.Layout.Column = 2;
+    window.guicomp.materialnameL.HorizontalAlignment = 'left' ;
+    window.guicomp.materialnameL.FontSize = 12;
+    
+    window.guicomp.materialnameedit = uieditfield(window.grid);
+    window.guicomp.materialnameedit.Layout.Row = currentRow;
+    window.guicomp.materialnameedit.Layout.Column = 4;
+    window.guicomp.materialnameedit.HorizontalAlignment = 'right' ;
+    
+    % Molecular Weight
+    currentRow = currentRow + 1;
+    window.guicomp.molecularWeightL = uilabel(window.grid);
+    window.guicomp.molecularWeightL.Text = "Molecular Weight";
+    window.guicomp.molecularWeightL.Layout.Row = currentRow;
+    window.guicomp.molecularWeightL.Layout.Column = 2;
+    window.guicomp.molecularWeightL.HorizontalAlignment = 'left' ;
+    window.guicomp.evaporatimolecularWeightLonrateL.FontSize = 12;
+    
+    window.guicomp.molecularWeightedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.molecularWeightedit.Layout.Row = currentRow;
+    window.guicomp.molecularWeightedit.Layout.Column = 4;
+    window.guicomp.molecularWeightedit.HorizontalAlignment = 'right' ;
+    window.guicomp.molecularWeightedit.Editable = 1;
+    
+    window.guicomp.MolecularWeightUnits = uilabel(window.grid);
+    window.guicomp.MolecularWeightUnits.Text = "g/mol";
+    window.guicomp.MolecularWeightUnits.Layout.Row = currentRow;
+    window.guicomp.MolecularWeightUnits.Layout.Column = 5;
+    window.guicomp.MolecularWeightUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.MolecularWeightUnits.FontSize = 12;
+    
+    % Vaporization Pressure
+    currentRow = currentRow + 1;
+    window.guicomp.vapePressureL = uilabel(window.grid);
+    window.guicomp.vapePressureL.Text = "Vaporization Pressure";
+    window.guicomp.vapePressureL.Layout.Row = currentRow;
+    window.guicomp.vapePressureL.Layout.Column = 2;
+    window.guicomp.vapePressureL.HorizontalAlignment = 'left' ;
+    window.guicomp.vapePressureL.FontSize = 12;
+    
+    window.guicomp.vapePressureedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.vapePressureedit.Layout.Row = currentRow;
+    window.guicomp.vapePressureedit.Layout.Column = 4;
+    window.guicomp.vapePressureedit.HorizontalAlignment = 'right' ;
+    window.guicomp.vapePressureedit.Editable = 1;
+    
+    window.guicomp.vapePressureUnits = uilabel(window.grid);
+    window.guicomp.vapePressureUnits.Text = "Pa"; %Change?
+    window.guicomp.vapePressureUnits.Layout.Row = currentRow;
+    window.guicomp.vapePressureUnits.Layout.Column = 5;
+    window.guicomp.vapePressureUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.vapePressureUnits.FontSize = 12;
+    
+    % Experimental evaporation rate
+    currentRow = currentRow + 1;
+    window.guicomp.evaporationrateL = uilabel(window.grid);
+    window.guicomp.evaporationrateL.Text = "Evaporation Rate";
+    window.guicomp.evaporationrateL.Layout.Row = currentRow;
+    window.guicomp.evaporationrateL.Layout.Column = 2;
+    window.guicomp.evaporationrateL.HorizontalAlignment = 'left' ;
+    window.guicomp.evaporationrateL.FontSize = 12;
+    
+    window.guicomp.evaporationrateedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.evaporationrateedit.Layout.Row = currentRow;
+    window.guicomp.evaporationrateedit.Layout.Column = 4;
+    window.guicomp.evaporationrateedit.HorizontalAlignment = 'right' ;
+    window.guicomp.evaporationrateedit.Editable = 0;
+    
+    window.guicomp.evaporationrateUnits = uilabel(window.grid);
+    window.guicomp.evaporationrateUnits.Text = "g/s"; %Change?
+    window.guicomp.evaporationrateUnits.Layout.Row = currentRow;
+    window.guicomp.evaporationrateUnits.Layout.Column = 5;
+    window.guicomp.evaporationrateUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.evaporationrateUnits.FontSize = 12;
+    
+    % Simulate evaporation rate?
+    currentRow = currentRow + 1;
+    window.guicomp.simulatedevap = uilabel(window.grid);
+    window.guicomp.simulatedevap.Text = "Simulate Evaporation?";
+    window.guicomp.simulatedevap.Layout.Row = currentRow;
+    window.guicomp.simulatedevap.Layout.Column = [2,3];
+    window.guicomp.simulatedevap.HorizontalAlignment = 'left' ;
+    
+    window.guicomp.evapcheckbox = uicheckbox(window.grid);
+    window.guicomp.evapcheckbox.Layout.Row = currentRow;
+    window.guicomp.evapcheckbox.Layout.Column = 4;
+    window.guicomp.evapcheckbox.Text = " ";
+    window.guicomp.evapcheckbox.Value = 1;
+    window.guicomp.evapcheckbox.ValueChangedFcn = @(src,event) checkBoxChanged(src,event,window);
+    
+    % RPM override
+    currentRow = currentRow + 1;
+    window.guicomp.rpmOverrideL = uilabel(window.grid);
+    window.guicomp.rpmOverrideL.Text = "RPM Override";
+    window.guicomp.rpmOverrideL.Layout.Row = currentRow;
+    window.guicomp.rpmOverrideL.Layout.Column = 2;
+    window.guicomp.rpmOverrideL.HorizontalAlignment = 'left' ;
+    window.guicomp.rpmOverrideL.FontSize = 12;
+    
+    window.guicomp.rpmOverrideedit = uieditfield(window.grid, 'numeric');
+    window.guicomp.rpmOverrideedit.Layout.Row = currentRow;
+    window.guicomp.rpmOverrideedit.Layout.Column = 4;
+    window.guicomp.rpmOverrideedit.HorizontalAlignment = 'right' ;
+    
+    window.guicomp.rpmOverrideUnits = uilabel(window.grid);
+    window.guicomp.rpmOverrideUnits.Text = "rpms (leave 0 to omit)";
+    window.guicomp.rpmOverrideUnits.Layout.Row = currentRow;
+    window.guicomp.rpmOverrideUnits.Layout.Column = [5,6];
+    window.guicomp.rpmOverrideUnits.HorizontalAlignment = 'left' ;
+    window.guicomp.rpmOverrideUnits.FontSize = 12;
+    
+    % Run Program
+    currentRow = currentRow + 2;
+    window.guicomp.plotbutton = uibutton(window.grid);
+    window.guicomp.plotbutton.Text = "Run Program";
+    window.guicomp.plotbutton.Layout.Row = currentRow;
+    window.guicomp.plotbutton.Layout.Column = [2,4];
+    window.guicomp.plotbutton.ButtonPushedFcn = @(src,event) plotButtonPushed(window);
+end
 
 % --- Support functions ---
 % Deactivate evaporation rate edit field based on if the checkbox is 
@@ -311,7 +312,7 @@ function plotButtonPushed(window)
     if window.guicomp.evapcheckbox.Value == 1
         MOLECULAR_WEIGHT = window.guicomp.molecularWeightedit.Value/1000;     % molecular weight
         VAPE_PRESSURE = window.guicomp.vapePressureedit.Value;     % vaperization pressure
-        E = 0.058*VAPE_PRESSURE*(MOLECULAR_WEIGHT/300);     % evaporation weight
+        E = 0.058*VAPE_PRESSURE*(MOLECULAR_WEIGHT/300)^1/2;     % evaporation weight
     else 
         E = window.guicomp.evaporationrateedit.Value./1000;     % evaporation weight
     end
@@ -368,7 +369,7 @@ function plotButtonPushed(window)
     figure
     plot(wgraph, hgraph,'k');
     title([window.guicomp.materialnameedit.Value ...
-        ' Angular Velocity against Film Height']);
+        ' Film Height against Angular Velocity']);
     xlabel('\omega (rpms)');
     ylabel('Film Height (\mum)');
     grid on;
@@ -400,7 +401,7 @@ function calcAndPlotHT(data)
     plot(tTime, hTime,'k');
     title([MATERIAL ...
         ' Film Height against Time']);
-    subtitle(sprintf('\x03C9= %s rpms', string(W)))
+    subtitle(sprintf('\x03C9 = %s rpms', string(W)))
     xlabel('Time (s)');
     ylabel('Film Height (\mum)');
     grid on;
@@ -429,4 +430,3 @@ function makePPTReady(fig)
     grid on
     axis padded
 end
-
